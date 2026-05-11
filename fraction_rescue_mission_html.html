@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fraction Adventure: P6 Foundation Self-Revision</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f4f7fb; color: #1f2937; }
+    header { background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; padding: 26px 18px; text-align: center; }
+    header h1 { margin: 0; font-size: 2rem; }
+    header p { margin: 8px 0 0; font-size: 1rem; }
+    main { max-width: 1100px; margin: 22px auto; padding: 0 14px 40px; }
+    .card { background: white; border-radius: 18px; padding: 22px; box-shadow: 0 10px 24px rgba(0,0,0,.08); margin-bottom: 18px; }
+    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 18px; }
+    .tab { border: 0; border-radius: 14px; padding: 12px 10px; font-weight: bold; cursor: pointer; background: #e5e7eb; color: #111827; }
+    .tab.active { background: #2563eb; color: white; }
+    .scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .score-box { background: white; padding: 14px; border-radius: 16px; box-shadow: 0 8px 18px rgba(0,0,0,.06); text-align: center; font-weight: bold; }
+    .progress { height: 12px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #2563eb); transition: width .35s; }
+    .badge { display: inline-block; background: #dbeafe; color: #1d4ed8; padding: 6px 12px; border-radius: 999px; font-weight: bold; font-size: .9rem; margin-bottom: 8px; }
+    .story { background: #fef3c7; border-left: 5px solid #f59e0b; padding: 12px 14px; border-radius: 12px; margin: 14px 0; }
+    .learn { background: #eef2ff; border-left: 5px solid #6366f1; padding: 12px 14px; border-radius: 12px; margin: 14px 0; }
+    .question { margin-top: 16px; padding: 16px; border: 2px solid #e5e7eb; border-radius: 14px; background: #fafafa; }
+    .fraction-display { font-size: 1.8rem; font-weight: bold; margin: 10px 0; }
+    .visual-area { background: white; border: 2px dashed #cbd5e1; border-radius: 16px; padding: 14px; margin-top: 14px; }
+    .visual-title { font-weight: bold; margin-bottom: 8px; }
+    .bar-wrap { margin: 12px 0; }
+    .bar-label { font-weight: bold; margin-bottom: 6px; }
+    .fraction-bar { display: grid; height: 42px; border: 2px solid #111827; border-radius: 8px; overflow: hidden; background: white; }
+    .part { border-right: 1px solid #111827; display: flex; align-items: center; justify-content: center; font-size: .8rem; }
+    .part:last-child { border-right: none; }
+    .shaded { background: #bfdbfe; }
+    .shaded2 { background: #fde68a; }
+    .answer-shaded { background: #bbf7d0; }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
+    .option-btn { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 15px; text-align: center; font-size: 1.12rem; color: #111827; cursor: pointer; font-weight: bold; }
+    .option-btn:hover { background: #dbeafe; transform: translateY(-1px); }
+    .option-btn.correct { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .option-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    button { border: none; border-radius: 12px; padding: 11px 16px; margin: 8px 6px 0 0; font-size: .95rem; cursor: pointer; font-weight: bold; }
+    .primary { background: #2563eb; color: white; }
+    .secondary { background: #e5e7eb; color: #111827; }
+    .success { background: #dcfce7; border-left: 5px solid #22c55e; color: #166534; padding: 10px 14px; border-radius: 10px; margin-top: 14px; }
+    .error { background: #fee2e2; border-left: 5px solid #ef4444; color: #991b1b; padding: 10px 14px; border-radius: 10px; margin-top: 14px; }
+    .hint { background: #eef2ff; border-left: 5px solid #6366f1; padding: 10px 14px; border-radius: 10px; margin-top: 14px; display: none; }
+    .level-complete { background: #f0fdf4; border: 2px solid #86efac; border-radius: 16px; padding: 14px; margin-top: 16px; display: none; }
+    footer { text-align: center; color: #6b7280; padding: 20px; font-size: .9rem; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>🧭 Fraction Adventure</h1>
+  <p>Primary 6 Foundation Mathematics Self-Revision | Incremental Fractions Practice</p>
+</header>
+
+<main>
+  <section class="scoreboard">
+    <div class="score-box">⭐ Total Stars: <span id="stars">0</span>/<span id="totalQ">0</span></div>
+    <div class="score-box">🏅 Completed Levels: <span id="completed">0</span>/8</div>
+    <div class="score-box">🚀 Overall Progress: <span id="progressText">0%</span></div>
+  </section>
+  <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <section class="card">
+    <span class="badge" id="levelBadge"></span>
+    <h2 id="levelTitle"></h2>
+    <p class="story" id="levelStory"></p>
+    <div class="learn" id="learnBox"></div>
+    <div id="questionArea"></div>
+    <div class="level-complete" id="levelComplete"></div>
+  </section>
+</main>
+
+<footer>
+  Self-study tip: Pupils should complete the levels in order. Use the pictures before choosing the answer.
+</footer>
+
+<script>
+const levels = [
+  {
+    title: "Part 1: Fraction Detectives",
+    badge: "Level 1",
+    story: "You are learning to read fractions from pictures. No operations yet — just understand the parts.",
+    learn: "A fraction tells us how many equal parts are shaded. The numerator is the shaded parts. The denominator is the total equal parts.",
+    questions: [
+      q("What fraction is shaded?", "?", ["1/4", "2/4", "3/4", "4/4"], "3/4", "Count the shaded parts. There are 3 shaded parts out of 4 equal parts.", [{label:"Shaded model", parts:4, shaded:3, style:"answer-shaded"}]),
+      q("What fraction is NOT shaded?", "?", ["1/5", "2/5", "3/5", "4/5"], "2/5", "There are 5 parts. 3 are shaded, so 2 are not shaded.", [{label:"Shaded part is 3/5", parts:5, shaded:3, style:"shaded"}]),
+      q("Which fraction means the whole bar is shaded?", "?", ["1/6", "3/6", "5/6", "6/6"], "6/6", "When all 6 parts are shaded, the fraction is 6/6, which means 1 whole.", [{label:"Whole bar", parts:6, shaded:6, style:"answer-shaded"}])
+    ]
+  },
+  {
+    title: "Part 2: Fraction Transformers",
+    badge: "Level 2",
+    story: "Fractions can look different but have the same value. Your job is to spot equivalent fractions.",
+    learn: "Equivalent fractions are equal in value. For example, 1/2 is the same as 2/4 and 4/8.",
+    questions: [
+      q("Which fraction is equal to 1/2?", "1/2 = ?", ["1/4", "2/4", "3/4", "4/4"], "2/4", "Half of 4 parts is 2 parts. So 1/2 = 2/4.", [{label:"1/2", parts:2, shaded:1, style:"shaded"},{label:"2/4", parts:4, shaded:2, style:"answer-shaded"}]),
+      q("Which fraction is equal to 2/3?", "2/3 = ?", ["2/6", "3/6", "4/6", "5/6"], "4/6", "Each third is split into 2 parts. 2/3 becomes 4/6.", [{label:"2/3", parts:3, shaded:2, style:"shaded"},{label:"4/6", parts:6, shaded:4, style:"answer-shaded"}]),
+      q("Which fraction is equal to 3/4?", "3/4 = ?", ["3/8", "4/8", "5/8", "6/8"], "6/8", "Each quarter is split into 2 parts. 3/4 becomes 6/8.", [{label:"3/4", parts:4, shaded:3, style:"shaded"},{label:"6/8", parts:8, shaded:6, style:"answer-shaded"}])
+    ]
+  },
+  {
+    title: "Part 3: Food Mixer",
+    badge: "Level 3",
+    story: "The canteen is mixing food trays. Add fractions with the same denominator.",
+    learn: "When the denominator is the same, the parts are the same size. Add the numerators and keep the denominator.",
+    questions: [
+      q("Add the fractions.", "1/5 + 2/5 = ?", ["2/5", "3/5", "3/10", "4/5"], "3/5", "Add the top numbers: 1 + 2 = 3. Keep the denominator 5.", [{label:"1/5", parts:5, shaded:1, style:"shaded"},{label:"2/5", parts:5, shaded:2, style:"shaded2"},{label:"Total 3/5", parts:5, shaded:3, style:"answer-shaded"}]),
+      q("Add the fractions.", "3/8 + 2/8 = ?", ["5/8", "5/16", "1/8", "6/8"], "5/8", "Same denominator. 3 + 2 = 5. Answer: 5/8.", [{label:"Total 5/8", parts:8, shaded:5, style:"answer-shaded"}]),
+      q("Add the fractions.", "1/6 + 4/6 = ?", ["4/6", "5/6", "5/12", "6/6"], "5/6", "Same denominator. 1 + 4 = 5. Answer: 5/6.", [{label:"Total 5/6", parts:6, shaded:5, style:"answer-shaded"}])
+    ]
+  },
+  {
+    title: "Part 4: Pizza Rescue",
+    badge: "Level 4",
+    story: "Some pizza slices have been eaten. Subtract fractions with the same denominator.",
+    learn: "When subtracting same-denominator fractions, subtract the numerators and keep the denominator.",
+    questions: [
+      q("Subtract the fractions.", "5/6 - 2/6 = ?", ["2/6", "3/6", "3/12", "7/6"], "3/6", "5 parts minus 2 parts leaves 3 parts. Answer: 3/6.", [{label:"Before 5/6", parts:6, shaded:5, style:"shaded"},{label:"Left 3/6", parts:6, shaded:3, style:"answer-shaded"}]),
+      q("Subtract the fractions.", "7/8 - 3/8 = ?", ["4/8", "10/8", "4/16", "3/8"], "4/8", "7 - 3 = 4. Keep denominator 8.", [{label:"Left 4/8", parts:8, shaded:4, style:"answer-shaded"}]),
+      q("Subtract the fractions.", "4/5 - 1/5 = ?", ["2/5", "3/5", "3/10", "5/5"], "3/5", "4 - 1 = 3. Keep denominator 5.", [{label:"Left 3/5", parts:5, shaded:3, style:"answer-shaded"}])
+    ]
+  },
+  {
+    title: "Part 5: Denominator Lab",
+    badge: "Level 5",
+    story: "Now the parts are different sizes. Transform fractions first before adding or subtracting.",
+    learn: "For unlike denominators, make the denominators the same first. Use equivalent fractions.",
+    questions: [
+      q("Add the fractions.", "1/2 + 1/4 = ?", ["2/6", "1/4", "3/4", "2/4"], "3/4", "Change 1/2 to 2/4. Then 2/4 + 1/4 = 3/4.", [{label:"1/2 as 2/4", parts:4, shaded:2, style:"shaded"},{label:"Add 1/4", parts:4, shaded:1, style:"shaded2"},{label:"Total 3/4", parts:4, shaded:3, style:"answer-shaded"}]),
+      q("Subtract the fractions.", "3/4 - 1/2 = ?", ["1/4", "2/4", "1/2", "2/2"], "1/4", "Change 1/2 to 2/4. Then 3/4 - 2/4 = 1/4.", [{label:"3/4", parts:4, shaded:3, style:"shaded"},{label:"1/2 as 2/4", parts:4, shaded:2, style:"shaded2"},{label:"Left 1/4", parts:4, shaded:1, style:"answer-shaded"}]),
+      q("Add the fractions.", "1/3 + 1/6 = ?", ["2/9", "2/6", "3/6", "1/6"], "3/6", "Change 1/3 to 2/6. Then 2/6 + 1/6 = 3/6.", [{label:"1/3 as 2/6", parts:6, shaded:2, style:"shaded"},{label:"Add 1/6", parts:6, shaded:1, style:"shaded2"},{label:"Total 3/6", parts:6, shaded:3, style:"answer-shaded"}])
+    ]
+  },
+  {
+    title: "Part 6: Fraction Multipliers",
+    badge: "Level 6",
+    story: "The recipe machine is multiplying ingredients. Think of multiplication as groups or part of a part.",
+    learn: "For a fraction multiplied by a whole number, think repeated groups. For fraction × fraction, multiply numerator × numerator and denominator × denominator.",
+    questions: [
+      q("Multiply the fraction.", "1/4 × 3 = ?", ["1/12", "3/4", "4/3", "3/12"], "3/4", "This means 3 groups of 1/4. 1/4 + 1/4 + 1/4 = 3/4.", [{label:"3 groups of 1/4", parts:4, shaded:3, style:"answer-shaded"}]),
+      q("Multiply the fractions.", "1/2 × 1/3 = ?", ["1/5", "2/3", "1/6", "3/2"], "1/6", "Multiply top × top and bottom × bottom: 1 × 1 = 1, 2 × 3 = 6.", [{label:"Think of 6 equal parts", parts:6, shaded:1, style:"answer-shaded"}]),
+      q("Multiply the fractions.", "2/3 × 3/4 = ?", ["5/7", "6/12", "6/7", "3/8"], "6/12", "2 × 3 = 6 and 3 × 4 = 12. Answer: 6/12, which is also 1/2.", [{label:"Answer 6/12", parts:12, shaded:6, style:"answer-shaded"}])
+    ]
+  },
+  {
+    title: "Part 7: Sharing Factory",
+    badge: "Level 7",
+    story: "The sharing factory divides ingredients. Think about sharing equally and how many groups fit.",
+    learn: "Division can mean sharing equally or asking how many groups can fit inside. Use pictures before using rules.",
+    questions: [
+      q("Divide the fraction.", "1/2 ÷ 2 = ?", ["1/4", "1/2", "2/2", "2/4"], "1/4", "Half shared into 2 equal parts gives quarters. Each gets 1/4.", [{label:"Start with 1/2", parts:2, shaded:1, style:"shaded"},{label:"Each share is 1/4", parts:4, shaded:1, style:"answer-shaded"}]),
+      q("How many quarters are in one half?", "1/2 ÷ 1/4 = ?", ["1", "2", "3", "4"], "2", "One half is the same as 2/4. So two quarters fit inside one half.", [{label:"1/2 as 2/4", parts:4, shaded:2, style:"answer-shaded"}]),
+      q("How many halves are in three-quarters?", "3/4 ÷ 1/2 = ?", ["1/2", "1", "1 1/2", "2"], "1 1/2", "3/4 contains one full half and another half of a half. Answer: 1 1/2.", [{label:"3/4", parts:4, shaded:3, style:"shaded"},{label:"1/2 is 2/4", parts:4, shaded:2, style:"shaded2"},{label:"3/4 = 1 and a half groups of 1/2", parts:4, shaded:3, style:"answer-shaded"}])
+    ]
+  },
+  {
+    title: "Part 8: Fraction Escape Room",
+    badge: "Level 8",
+    story: "Final challenge! Use everything you have learned to unlock the Fraction Vault.",
+    learn: "Read the operation sign carefully. Ask: same denominator? unlike denominator? groups? sharing? Then choose your answer.",
+    questions: [
+      q("Mixed operation challenge.", "2/5 + 1/5 = ?", ["3/5", "3/10", "1/5", "2/10"], "3/5", "Same denominator. Add 2 + 1 = 3.", [{label:"Total 3/5", parts:5, shaded:3, style:"answer-shaded"}]),
+      q("Mixed operation challenge.", "7/8 - 3/8 = ?", ["3/8", "4/8", "10/8", "4/16"], "4/8", "Same denominator. Subtract 7 - 3 = 4.", [{label:"Left 4/8", parts:8, shaded:4, style:"answer-shaded"}]),
+      q("Mixed operation challenge.", "1/2 × 2/3 = ?", ["2/5", "2/6", "3/4", "1/3"], "2/6", "Multiply 1 × 2 = 2 and 2 × 3 = 6.", [{label:"Answer 2/6", parts:6, shaded:2, style:"answer-shaded"}]),
+      q("Mixed operation challenge.", "2/3 ÷ 1/3 = ?", ["1", "2", "3", "1/3"], "2", "Two thirds contains two groups of one third.", [{label:"2/3", parts:3, shaded:2, style:"answer-shaded"}])
+    ]
+  }
+];
+
+function q(question, display, options, answer, hint, visual) { return { question, display, options, answer, hint, visual }; }
+
+let currentLevel = 0;
+let currentQuestion = 0;
+let stars = 0;
+let completedLevels = new Set();
+let answeredMap = new Set();
+
+function totalQuestions() { return levels.reduce((sum, l) => sum + l.questions.length, 0); }
+
+document.getElementById("totalQ").textContent = totalQuestions();
+
+function initTabs() {
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = "";
+  levels.forEach((level, index) => {
+    const btn = document.createElement("button");
+    btn.className = "tab";
+    btn.textContent = `Part ${index + 1}`;
+    btn.onclick = () => { currentLevel = index; currentQuestion = 0; loadLevel(); };
+    tabs.appendChild(btn);
+  });
+}
+
+function loadLevel() {
+  const level = levels[currentLevel];
+  document.querySelectorAll(".tab").forEach((t, i) => t.classList.toggle("active", i === currentLevel));
+  document.getElementById("levelBadge").textContent = level.badge;
+  document.getElementById("levelTitle").textContent = level.title;
+  document.getElementById("levelStory").textContent = level.story;
+  document.getElementById("learnBox").innerHTML = `<strong>Learn First:</strong> ${level.learn}`;
+  document.getElementById("levelComplete").style.display = "none";
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const level = levels[currentLevel];
+  const item = level.questions[currentQuestion];
+  const area = document.getElementById("questionArea");
+  area.innerHTML = `
+    <div class="question">
+      <h3>Question ${currentQuestion + 1} of ${level.questions.length}</h3>
+      <p>${item.question}</p>
+      <div class="fraction-display">${item.display}</div>
+      <div class="visual-area">
+        <div class="visual-title">Pictorial Support</div>
+        <div id="visualModel"></div>
+      </div>
+      <div class="options" id="options"></div>
+      <button class="secondary" onclick="showHint()">Show Hint</button>
+      <div class="hint" id="hintBox">${item.hint}</div>
+      <div id="feedback"></div>
+    </div>`;
+  renderVisual(item.visual);
+  renderOptions(item);
+}
+
+function renderOptions(item) {
+  const container = document.getElementById("options");
+  item.options.forEach(option => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.textContent = option;
+    btn.onclick = () => checkAnswer(option, btn);
+    container.appendChild(btn);
+  });
+}
+
+function renderVisual(models) {
+  const container = document.getElementById("visualModel");
+  models.forEach(model => {
+    const wrap = document.createElement("div");
+    wrap.className = "bar-wrap";
+    const label = document.createElement("div");
+    label.className = "bar-label";
+    label.textContent = model.label;
+    const bar = document.createElement("div");
+    bar.className = "fraction-bar";
+    bar.style.gridTemplateColumns = `repeat(${model.parts}, 1fr)`;
+    for (let i = 0; i < model.parts; i++) {
+      const part = document.createElement("div");
+      part.className = "part";
+      if (i < model.shaded) part.classList.add(model.style);
+      part.textContent = i + 1;
+      bar.appendChild(part);
+    }
+    wrap.appendChild(label);
+    wrap.appendChild(bar);
+    container.appendChild(wrap);
+  });
+}
+
+function checkAnswer(selected, button) {
+  const item = levels[currentLevel].questions[currentQuestion];
+  const key = `${currentLevel}-${currentQuestion}`;
+  const allButtons = document.querySelectorAll(".option-btn");
+  if (selected === item.answer) {
+    button.classList.add("correct");
+    allButtons.forEach(b => b.disabled = true);
+    if (!answeredMap.has(key)) {
+      stars++;
+      answeredMap.add(key);
+    }
+    document.getElementById("feedback").innerHTML = `<div class="success">Correct! ⭐ Great progress. You are building fraction confidence.</div><button class="primary" onclick="nextQuestion()">Next</button>`;
+    updateScore();
+  } else {
+    button.classList.add("wrong");
+    button.disabled = true;
+    document.getElementById("feedback").innerHTML = `<div class="error">Not yet. Look at the picture and try another answer.</div>`;
+  }
+}
+
+function showHint() { document.getElementById("hintBox").style.display = "block"; }
+
+function nextQuestion() {
+  const level = levels[currentLevel];
+  if (currentQuestion < level.questions.length - 1) {
+    currentQuestion++;
+    loadQuestion();
+  } else {
+    completedLevels.add(currentLevel);
+    updateScore();
+    const box = document.getElementById("levelComplete");
+    box.style.display = "block";
+    box.innerHTML = `<h3>🏅 ${level.title} Completed!</h3><p>You completed this part. Move to the next tab when ready.</p>${currentLevel < levels.length - 1 ? `<button class="primary" onclick="goNextLevel()">Go to Part ${currentLevel + 2}</button>` : `<p><strong>🎉 You completed the Fraction Escape Room!</strong></p>`}`;
+  }
+}
+
+function goNextLevel() {
+  currentLevel++;
+  currentQuestion = 0;
+  loadLevel();
+}
+
+function updateScore() {
+  document.getElementById("stars").textContent = stars;
+  document.getElementById("completed").textContent = completedLevels.size;
+  const percent = Math.round((stars / totalQuestions()) * 100);
+  document.getElementById("progressText").textContent = percent + "%";
+  document.getElementById("progressBar").style.width = percent + "%";
+}
+
+initTabs();
+loadLevel();
+updateScore();
+</script>
+</body>
+</html>
